@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunbeam Terrace</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --cream: #fbf4e4;
+      --parchment: rgba(251, 244, 228, 0.93);
+      --ink: #352319;
+      --ink-soft: #6e5241;
+      --terracotta: #d45d3b;
+      --terracotta-dark: #b04628;
+      --gold: #e6a92e;
+      --gold-soft: #fff0c2;
+      --cobalt: #2c6f94;
+      --sage: #3f8a58;
+      --shadow: 0 12px 32px rgba(45, 25, 12, 0.22);
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #e9d7b9;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hidden { display: none !important; }
+
+    .ico {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: -3px;
+      flex-shrink: 0;
+    }
+    .sardine-pill .ico { width: 22px; height: 22px; vertical-align: middle; }
+    .shop-icon .ico { width: 24px; height: 24px; }
+    .inline-flex { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* ---- TITLE SCREEN ---- */
+    #title-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 40px 44px;
+      background: radial-gradient(circle at 68% 42%, rgba(255, 240, 200, 0.04) 0%, rgba(48, 28, 16, 0.28) 100%);
+      z-index: 20;
+    }
+
+    .title-card {
+      max-width: 410px;
+      background: var(--parchment);
+      border: 2px solid rgba(212, 93, 59, 0.28);
+      border-radius: 24px;
+      padding: 26px 28px 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .title-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 6px;
+    }
+
+    .title-card h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+      font-size: 40px;
+      line-height: 1.05;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .title-tagline {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--ink-soft);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #e06d48 0%, var(--terracotta) 100%);
+      color: #fffaf2;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(196, 75, 40, 0.35);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn-primary:hover, .btn-primary:focus-visible {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .title-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    /* ---- HUD ---- */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .sardine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--parchment);
+      border: 2px solid rgba(230, 169, 46, 0.5);
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-size: 19px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(45, 25, 12, 0.16);
+    }
+
+    .combo-pill {
+      background: linear-gradient(135deg, #f3a52c, #d95238);
+      color: #fffaf0;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      padding: 5px 13px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(217, 82, 56, 0.35);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .capers-box {
+      background: rgba(251, 244, 228, 0.88);
+      border: 1.5px solid rgba(110, 82, 65, 0.18);
+      border-radius: 16px;
+      padding: 10px 13px;
+      min-width: 222px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(45, 25, 12, 0.12);
+    }
+
+    .caper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      padding: 3px 0;
+      color: var(--ink);
+    }
+    .caper-row > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .caper-row b {
+      font-weight: 800;
+      color: var(--terracotta);
+    }
+    .caper-row.done {
+      color: var(--sage);
+      opacity: 0.88;
+    }
+    .caper-row.done b { color: var(--sage); }
+    .caper-row.finale {
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(212, 93, 59, 0.35);
+      font-weight: 700;
+      color: var(--terracotta-dark);
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--parchment);
+      border: 1.5px solid rgba(110, 82, 65, 0.24);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(45, 25, 12, 0.14);
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .hud-btn:hover, .hud-btn:focus-visible {
+      background: #fff9ee;
+      transform: translateY(-1px);
+      outline: 2px solid var(--gold);
+    }
+
+    .hud-toast {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      opacity: 0;
+      background: var(--ink);
+      color: #fff8eb;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(25, 15, 8, 0.28);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .hud-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .hud-toast.accent-green { background: #2d7048; }
+    .hud-toast.accent-blue { background: #256484; }
+    .hud-toast.accent-gold { background: #3b261a; border: 1.5px solid #f0bc42; }
+
+    .hud-prompt {
+      position: absolute;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(53, 35, 25, 0.88);
+      color: #fff6e2;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1.5px solid rgba(247, 201, 72, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .controls-strip {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 12px;
+      background: rgba(251, 244, 228, 0.85);
+      border: 1px solid rgba(110, 82, 65, 0.18);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      backdrop-filter: blur(6px);
+      max-width: 94vw;
+    }
+    .controls-strip.compact { opacity: 0.3; }
+    .controls-strip kbd {
+      display: inline-block;
+      background: #fffdf7;
+      border: 1px solid rgba(110, 82, 65, 0.32);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-right: 3px;
+    }
+
+    /* ---- MODALS (PAUSE, SHOP, VICTORY) ---- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 20, 12, 0.48);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal-card {
+      width: min(560px, 95vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--cream);
+      border: 2px solid rgba(212, 93, 59, 0.3);
+      border-radius: 24px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+    .modal-card.wide { width: min(680px, 95vw); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-size: 28px;
+      color: var(--ink);
+    }
+
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 14px;
+      border: 1px solid rgba(110, 82, 65, 0.14);
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .setting-row input[type="range"] { width: 170px; accent-color: var(--terracotta); }
+    .setting-row select {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(110, 82, 65, 0.3);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(110, 82, 65, 0.26);
+      background: #fffaf0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .btn-pill:hover:not(:disabled), .btn-pill:focus-visible {
+      transform: translateY(-1px);
+      outline: 2px solid var(--gold);
+    }
+    .btn-pill.primary {
+      background: var(--terracotta);
+      border-color: var(--terracotta-dark);
+      color: #fffaf2;
+    }
+    .btn-pill.owned-btn {
+      background: #e5f3e8;
+      border-color: #7ab88c;
+      color: #29623b;
+      cursor: default;
+    }
+    .btn-pill:disabled:not(.owned-btn) {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-pill.danger {
+      color: #a63426;
+      border-color: rgba(166, 52, 38, 0.32);
+    }
+    .btn-pill.danger-armed {
+      background: #b83226;
+      color: #fff;
+      border-color: #8f2218;
+    }
+
+    /* ---- SHOP ---- */
+    .shop-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(110, 82, 65, 0.22);
+      background: rgba(255, 255, 255, 0.55);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff7e8;
+      border-color: var(--ink);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .shop-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(110, 82, 65, 0.16);
+    }
+    .shop-card.owned, .shop-card.equipped {
+      border-color: rgba(63, 138, 88, 0.45);
+      background: rgba(240, 250, 242, 0.8);
+    }
+    .shop-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .shop-icon {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gold-soft);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 4px solid #333;
+      flex-shrink: 0;
+    }
+    .shop-title { font-weight: 800; font-size: 15px; }
+    .shop-desc { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+
+    /* ---- VICTORY ---- */
+    .victory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(110, 82, 65, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-pill span { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+    .stat-pill b { font-size: 22px; color: var(--terracotta); }
+
+    @media (max-width: 720px) {
+      #title-overlay { padding: 20px; align-items: flex-end; }
+      .title-card h1 { font-size: 32px; }
+      .controls-strip { font-size: 11px; padding: 5px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- TITLE OVERLAY -->
+  <div id="title-overlay">
+    <div class="title-card">
+      <div class="title-eyebrow">A Sunlit Feline Caper</div>
+      <h1>Sunbeam Terrace</h1>
+      <p class="title-tagline">
+        Prowl warm Mediterranean rooftops, topple priceless pottery, pounce on wind-up mice, rally the stray chorus, and claim the Great Bell Tower sunbeam.
+      </p>
+      <button id="btn-start" class="btn-primary" type="button">Play Sunbeam Terrace</button>
+      <div id="title-continue-note" class="title-note">Press Enter or click anywhere to begin</div>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="sardine-pill">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4ea3cf" d="M2 12c3-4.5 8-6 13-3.5l5-3.5v14l-5-3.5C10 18 5 16.5 2 12z"/><circle cx="7.2" cy="11.2" r="1.4" fill="#fffaf0"/><path fill="#f2b838" d="M18.5 8.5l3-2v11l-3-2z"/></svg>
+        <span id="hud-sardines">0</span>
+      </div>
+      <div id="hud-combo" class="combo-pill hidden">MISCHIEF x2!</div>
+      <div id="hud-capers" class="capers-box"></div>
+    </div>
+
+    <div class="hud-top-right">
+      <button id="btn-hud-shop" class="hud-btn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="2.2" fill="#d45d3b"/><circle cx="12" cy="7" r="2.3" fill="#d45d3b"/><circle cx="17" cy="9" r="2.2" fill="#d45d3b"/><path fill="#d45d3b" d="M12 11.5c-3.2 0-5.5 2.4-5 5.2.3 1.8 1.8 2.8 3.6 2.5l1.4-.3 1.4.3c1.8.3 3.3-.7 3.6-2.5.5-2.8-1.8-5.2-5-5.2z"/></svg>
+        Shop (B)
+      </button>
+      <button id="btn-hud-pause" class="hud-btn" type="button">☰ Menu (Esc)</button>
+    </div>
+
+    <div id="hud-toast" class="hud-toast"></div>
+    <div id="hud-prompt" class="hud-prompt hidden"></div>
+
+    <div id="controls-strip" class="controls-strip">
+      <span><kbd>WASD</kbd> Move</span>
+      <span><kbd>Shift</kbd> Gallop</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span><kbd>C</kbd>/<kbd>RMB</kbd> Stalk &amp; Pounce</span>
+      <span><kbd>Click</kbd>/<kbd>E</kbd> Paw Swat</span>
+      <span><kbd>Q</kbd> Meow</span>
+      <span><kbd>B</kbd> Shop</span>
+      <span><kbd>Esc</kbd> Pause</span>
+    </div>
+  </div>
+
+  <!-- PAUSE & SETTINGS OVERLAY -->
+  <div id="pause-overlay" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Afternoon Pause</h2>
+        <button id="btn-resume" class="btn-pill primary" type="button">Resume (Esc)</button>
+      </div>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>Music Volume</span>
+          <input id="opt-music" type="range" min="0" max="1" step="0.05" value="0.55" />
+        </label>
+        <label class="setting-row">
+          <span>Sound Effects Volume</span>
+          <input id="opt-sfx" type="range" min="0" max="1" step="0.05" value="0.8" />
+        </label>
+        <label class="setting-row">
+          <span>Camera Sensitivity</span>
+          <input id="opt-sens" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+        </label>
+        <label class="setting-row">
+          <span>Invert Camera Y</span>
+          <input id="opt-invert" type="checkbox" />
+        </label>
+        <label class="setting-row">
+          <span>Hover Camera Look (Trackpad)</span>
+          <input id="opt-hover" type="checkbox" />
+        </label>
+        <label class="setting-row">
+          <span>Graphics Quality</span>
+          <select id="opt-quality">
+            <option value="auto">Auto (Laptop Friendly)</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low (Max FPS)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-pause-shop" class="btn-pill" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="2.2" fill="#d45d3b"/><circle cx="12" cy="7" r="2.3" fill="#d45d3b"/><circle cx="17" cy="9" r="2.2" fill="#d45d3b"/><path fill="#d45d3b" d="M12 11.5c-3.2 0-5.5 2.4-5 5.2.3 1.8 1.8 2.8 3.6 2.5l1.4-.3 1.4.3c1.8.3 3.3-.7 3.6-2.5.5-2.8-1.8-5.2-5-5.2z"/></svg>
+          Barnaby's Shop (B)
+        </button>
+        <button id="btn-reset-save" class="btn-pill danger" type="button">Reset Saved Afternoon</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARNABY'S WHISKER SHOP & WARDROBE -->
+  <div id="shop-overlay" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2>Barnaby's Whisker Cart</h2>
+          <div style="font-size:13px;color:var(--ink-soft);margin-top:2px;">Spend shiny sardines on feline upgrades, coats &amp; hats</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="shop-balance" class="sardine-pill" style="font-size:16px;padding:5px 12px;">0</span>
+          <button id="btn-close-shop" class="btn-pill" type="button">Close (Esc)</button>
+        </div>
+      </div>
+
+      <div class="shop-tabs">
+        <button id="tab-upgrades" class="tab-btn active" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e89a25" d="M13 2L4.5 13.5H11L10 22l9.5-12H13l0-8z"/></svg>
+          Feline Upgrades
+        </button>
+        <button id="tab-wardrobe" class="tab-btn" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16.5" rx="9" ry="2.6" fill="#e6c470"/><path fill="#d9b259" d="M7 16c.4-4.2 2-7 5-7s4.6 2.8 5 7H7z"/><path fill="#d45d3b" d="M7.3 14.5h9.4v1.8H7.3z"/></svg>
+          Coats &amp; Hats
+        </button>
+      </div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- VICTORY OVERLAY -->
+  <div id="victory-overlay" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="title-eyebrow" style="margin-bottom:4px;">Golden Sunset Festival</div>
+      <h2 style="font-family:Georgia,serif;font-size:30px;margin:0 0 8px;display:flex;align-items:center;gap:10px;">
+        <svg style="width:30px;height:30px;flex-shrink:0;" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f0b429" stroke="#b07b18" stroke-width="1.2" d="M3 18l1.5-10 4.5 4 3-6 3 6 4.5-4L21 18H3z"/></svg>
+        Sovereign of Sunbeam Terrace!
+      </h2>
+      <p style="margin:0;font-size:15px;color:var(--ink-soft);line-height:1.45;">
+        The Great Brass Bell rings out across the bay! Lanterns glow, the stray chorus cheers around the fountain, and the <b>Sunbeam Crown</b> is yours.
+      </p>
+      <div id="victory-stats" class="victory-grid"></div>
+      <div class="modal-actions">
+        <button id="btn-victory-continue" class="btn-pill primary" type="button" style="flex:1;">Keep Exploring Sunset Festival</button>
+        <button id="btn-victory-restart" class="btn-pill" type="button">New Afternoon</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

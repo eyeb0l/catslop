@@ -12,6 +12,36 @@
   ],
   "runs": [
     {
+      "slug": "gemini-4-neon",
+      "model": "Gemini 4 Neon",
+      "modelId": "gemini-4-neon",
+      "vendor": "Google DeepMind",
+      "harness": "Antigravity (T3 Code)",
+      "date": "2026-11-30",
+      "brief": 1,
+      "game": {
+        "title": "Sunbeam Terrace",
+        "tagline": "Prowl a sunlit Mediterranean courtyard, topple pottery, pounce on wind-up mice, rally the stray chorus, and ring the Bell Tower.",
+        "controls": "WASD move, Shift gallop, Space jump, C/RMB stalk & super-pounce, Click/E paw swat, Q meow, B shop, Esc pause"
+      },
+      "session": {
+        "humanInterventions": 1,
+        "notes": "Initial build completed autonomously; one human follow-up prompt (\"Go ahead and fix those\") approved implementing the three planned polish items: prop-to-wall/prop-to-prop domino physics, waypoint leap/stair pathfinding for greeted stray cats, and Web Audio compressor/formant-meow tuning plus an optional Hover Camera Look setting."
+      },
+      "score": null,
+      "playable": true,
+      "cover": "cover.jpg",
+      "scoreTotal": null,
+      "scoreMax": 40,
+      "check": {
+        "pass": true,
+        "date": "2026-11-30T18:21:32.036Z",
+        "failed": [],
+        "fps": 5.2,
+        "bytes": 632376
+      }
+    },
+    {
       "slug": "gpt-6-2-astra",
       "model": "GPT-6.2 Astra",
       "modelId": "gpt-6-2-astra",
