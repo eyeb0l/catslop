@@ -1,11 +1,11 @@
 {
   "slug": "gemini-4-neon",
   "pass": true,
-  "date": "2026-11-30T18:21:32.036Z",
+  "date": "2026-11-30T18:34:38.458Z",
   "brief": 1,
   "renderer": "chromium headless, SwiftShader (software GL) - fps is not comparable to a real GPU",
-  "fps": 5.2,
-  "bytes": 632376,
+  "fps": 5.1,
+  "bytes": 629605,
   "checks": [
     {
       "id": "run-json",
@@ -30,7 +30,7 @@
     {
       "id": "renders",
       "pass": true,
-      "detail": "gameplay frame: luminance stddev 45.8, 466 colours"
+      "detail": "gameplay frame: luminance stddev 44.3, 414 colours"
     },
     {
       "id": "animates",

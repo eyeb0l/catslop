@@ -12,8 +12,8 @@
     "controls": "WASD move, Shift gallop, Space jump, C/RMB stalk & super-pounce, Click/E paw swat, Q meow, B shop, Esc pause"
   },
   "session": {
-    "humanInterventions": 1,
-    "notes": "Initial build completed autonomously; one human follow-up prompt (\"Go ahead and fix those\") approved implementing the three planned polish items: prop-to-wall/prop-to-prop domino physics, waypoint leap/stair pathfinding for greeted stray cats, and Web Audio compressor/formant-meow tuning plus an optional Hover Camera Look setting."
+    "humanInterventions": 2,
+    "notes": "Initial build completed autonomously; first follow-up approved implementing domino pottery physics, stray waypoint pathfinding, audio compressor/meow polish, and hover-look camera; second follow-up addressed three automated PR #7 review findings (super-pounce air momentum, symmetric prop-to-prop domino checks, and airborne sardine mesh height)."
   },
   "score": null
 }

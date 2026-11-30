@@ -963,13 +963,14 @@ export function buildEntities(scene, world, textures, savedState) {
       }
     }
 
-    // 2b. Prop-to-prop elastic domino knockback!
+    // 2b. Prop-to-prop elastic domino knockback (symmetric regardless of array order!)
     for (let i = 0; i < knockables.length; i++) {
       const a = knockables[i];
-      if (a.broken || !a.disturbed) continue;
+      if (a.broken) continue;
       for (let j = i + 1; j < knockables.length; j++) {
         const b = knockables[j];
         if (b.broken) continue;
+        if (!a.disturbed && !b.disturbed) continue;
         if (Math.abs(a.y - b.y) > 0.52) continue;
         const dx = b.x - a.x;
         const dz = b.z - a.z;
@@ -990,16 +991,29 @@ export function buildEntities(scene, world, textures, savedState) {
           const sepVel = relVx * nx + relVz * nz;
           if (sepVel > 0) {
             const impulse = sepVel * 0.92;
-            a.vx -= nx * impulse * 0.55;
-            a.vz -= nz * impulse * 0.55;
-            b.vx += nx * Math.max(impulse * 1.15, 2.4);
-            b.vz += nz * Math.max(impulse * 1.15, 2.4);
-            b.vy = Math.max(b.vy, 1.4);
-            b.rvx = (Math.random() - 0.5) * 12;
-            b.rvz = (Math.random() - 0.5) * 12;
-            b.disturbed = true;
+            const kick = Math.max(impulse * 1.15, 2.4);
+            const aWasStill = !a.disturbed;
+            const bWasStill = !b.disturbed;
+
+            a.vx -= nx * (aWasStill ? kick : impulse * 0.55);
+            a.vz -= nz * (aWasStill ? kick : impulse * 0.55);
+            b.vx += nx * (bWasStill ? kick : impulse * 0.55);
+            b.vz += nz * (bWasStill ? kick : impulse * 0.55);
+
+            if (aWasStill) {
+              a.vy = Math.max(a.vy, 1.4);
+              a.rvx = (Math.random() - 0.5) * 12;
+              a.rvz = (Math.random() - 0.5) * 12;
+              a.disturbed = true;
+            }
+            if (bWasStill) {
+              b.vy = Math.max(b.vy, 1.4);
+              b.rvx = (Math.random() - 0.5) * 12;
+              b.rvz = (Math.random() - 0.5) * 12;
+              b.disturbed = true;
+            }
             if (callbacks.onPropBump) callbacks.onPropBump();
-            particles.burst((a.x + b.x) * 0.5, b.y + 0.2, (a.z + b.z) * 0.5, 4, 0xfff3cf, 2.2, 7, 0.6, 0.35);
+            particles.burst((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 + 0.2, (a.z + b.z) * 0.5, 4, 0xfff3cf, 2.2, 7, 0.6, 0.35);
           }
           a.mesh.position.set(a.x, a.y, a.z);
           b.mesh.position.set(b.x, b.y, b.z);
@@ -1304,8 +1318,8 @@ export function buildEntities(scene, world, textures, savedState) {
         if (callbacks.onSardineCollected) callbacks.onSardineCollected(s.value);
         continue;
       }
-      const bob = s.dynamic ? 0 : Math.sin(simTime * 3.4 + s.phase) * 0.12;
-      s.mesh.position.set(s.x, s.baseY + bob, s.z);
+      const renderY = s.dynamic ? s.y : s.baseY + Math.sin(simTime * 3.4 + s.phase) * 0.12;
+      s.mesh.position.set(s.x, renderY, s.z);
       s.mesh.rotation.y += dt * 2.4;
     }
 

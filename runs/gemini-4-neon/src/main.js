@@ -71,6 +71,7 @@ const player = {
   jumpBuffer: 0,
   crouching: false,
   sprinting: false,
+  pouncing: false,
   idleTime: 0,
   swatCooldown: 0,
   meowCooldown: 0,
@@ -264,8 +265,8 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('keyup', (e) => {
   keys[e.code] = false;
-  // Variable jump height when releasing Space early
-  if (e.code === 'Space' && player.vy > 4.5 && !player.grounded) {
+  // Variable jump height when releasing Space early (preserve full arc for super-pounces!)
+  if (e.code === 'Space' && player.vy > 4.5 && !player.grounded && !player.pouncing) {
     player.vy *= 0.62;
   }
 });
@@ -551,11 +552,20 @@ function stepSimulation(dt) {
     player.idleTime += dt;
   }
 
-  const accel = player.grounded ? (moveLen > 0 ? 34 : 26) : 13;
-  const targetVx = moveX * targetMaxSpeed;
-  const targetVz = moveZ * targetMaxSpeed;
-  player.vx += (targetVx - player.vx) * Math.min(1, accel * dt);
-  player.vz += (targetVz - player.vz) * Math.min(1, accel * dt);
+  if (player.pouncing && !player.grounded) {
+    // Preserve super-pounce horizontal momentum so flight matches the aimed trajectory arc
+    if (moveLen > 0.001) {
+      const steerSpeed = Math.max(Math.hypot(player.vx, player.vz), targetMaxSpeed);
+      player.vx += (moveX * steerSpeed - player.vx) * Math.min(1, 2.8 * dt);
+      player.vz += (moveZ * steerSpeed - player.vz) * Math.min(1, 2.8 * dt);
+    }
+  } else {
+    const accel = player.grounded ? (moveLen > 0 ? 34 : 26) : 13;
+    const targetVx = moveX * targetMaxSpeed;
+    const targetVz = moveZ * targetMaxSpeed;
+    player.vx += (targetVx - player.vx) * Math.min(1, accel * dt);
+    player.vz += (targetVz - player.vz) * Math.min(1, accel * dt);
+  }
 
   player.speed = Math.hypot(player.vx, player.vz);
 
@@ -594,10 +604,12 @@ function stepSimulation(dt) {
       player.vy = pounceVy;
       player.vx = Math.sin(player.yaw) * pounceFwd;
       player.vz = Math.cos(player.yaw) * pounceFwd;
+      player.pouncing = true;
       sound.playJump(true);
       entities.particles.burst(player.x, player.y + 0.1, player.z, 10, [0xffe478, 0xf2e4cb], 3.2, 5.5, 0.85, 0.5);
     } else {
       player.vy = 9.2 * jumpMult;
+      player.pouncing = false;
       sound.playJump(false);
       entities.particles.burst(player.x, player.y + 0.05, player.z, 5, 0xe8dac2, 2.0, 5, 0.65, 0.35);
     }
@@ -646,6 +658,7 @@ function stepSimulation(dt) {
       const boost = save.upgrades.springPaws ? 1.15 : 1.0;
       player.vy = floorCollider.bounceVel * boost;
       player.grounded = false;
+      player.pouncing = false;
       floorCollider.bounceAnim = 1.0;
       sound.playBoing();
       catCam.addShake(0.11, 0.18);
@@ -653,6 +666,7 @@ function stepSimulation(dt) {
     } else {
       player.vy = 0;
       player.grounded = true;
+      player.pouncing = false;
       if (!wasGrounded && impact > 3.2) {
         const s = Math.min(1, impact / 14);
         playerCat.triggerLand(s);
@@ -677,6 +691,7 @@ function stepSimulation(dt) {
     player.vz = outZ * 6.8;
     player.vy = 5.4;
     player.grounded = false;
+    player.pouncing = false;
     playerCat.triggerWetShake();
     sound.playSplash();
     entities.particles.burst(player.x, pond.surfaceY + 0.1, player.z, 16, [0x9beeff, 0xffffff, 0x5ccbd9], 4.0, 11, 0.8, 0.65);
@@ -695,6 +710,7 @@ function stepSimulation(dt) {
     player.y = bestPt.y + 0.6;
     player.z = bestPt.z;
     player.vx = 0; player.vy = 1.8; player.vz = 0;
+    player.pouncing = false;
     sound.playMeow('startle', 1.12);
     entities.particles.burst(player.x, player.y + 0.3, player.z, 18, [0xffe478, 0xffffff, 0xff9ec2], 4.0, 3.5, 1.0, 0.8);
     ui.showToast('9 Lives Rescue! Safe back on warm stone!', 'gold');
@@ -956,6 +972,9 @@ if (isDebug) {
         strays: entities.strays.map((s) => ({ name: s.name, x: s.x, y: s.y, z: s.z, routeIndex: s.routeIndex, greeted: s.greeted })),
         brokenCount: entities.knockables.filter((k) => k.broken).length,
         disturbedCount: entities.knockables.filter((k) => k.disturbed || k.broken).length,
+        dynamicSardines: entities.sardines
+          .filter((s) => s.dynamic && !s.collected)
+          .map((s) => ({ y: s.y, meshY: s.mesh.position.y, baseY: s.baseY })),
       };
     },
     start: () => startGame(),
@@ -963,6 +982,7 @@ if (isDebug) {
     teleport: (x, y, z, yaw = Math.PI) => {
       player.x = x; player.y = y; player.z = z;
       player.vx = 0; player.vy = 0; player.vz = 0;
+      player.pouncing = false;
       player.yaw = yaw;
       catCam.yaw = yaw;
     },
