@@ -1,0 +1,19 @@
+{
+  "slug": "gpt-6-3-astra",
+  "model": "GPT-6.3 Astra",
+  "modelId": "gpt-6-3-astra",
+  "vendor": "OpenAI",
+  "harness": "Codex CLI (T3 Code)",
+  "date": "2026-12-11",
+  "brief": 1,
+  "game": {
+    "title": "Tuna Rush!",
+    "tagline": "Carve through five island crossings as a surfing tabby and turn a haul of golden fish into increasingly ridiculous hats.",
+    "controls": "Enter or click to start, A/D steer, W/S accelerate or brake, Space jump (hold to spin), Shift rush, E meow, Esc pause."
+  },
+  "session": {
+    "humanInterventions": 0,
+    "notes": "Solo attempt in one session at high reasoning effort. All game content authored in code. Used the supplied three.js and the repository's pinned Playwright and headless Chromium for testing."
+  },
+  "score": null
+}

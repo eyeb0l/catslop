@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuna Rush!</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.js"}}</script>
+</head><body>
+<canvas id="surf"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="fish" viewBox="0 0 56 40"><path d="M18 15Q32 -1 46 10Q61 22 43 30Q30 36 18 25L5 33L8 20L5 7Z" stroke="#1a2948" stroke-width="3.2" stroke-linejoin="round" fill="#ffbf24"/><path d="M24 18Q32 8 41 13" fill="none" stroke="#fff389" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="19" r="3.2" fill="#1a2948"/></symbol>
+<symbol id="star" viewBox="0 0 40 40"><path d="M20 3L25 14L37 15L28 24L30 36L20 30L9 36L11 24L3 15L15 14Z" fill="currentColor" stroke="#1b2c49" stroke-width="3.2" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div id="title">
+<svg id="logo" viewBox="0 0 520 320" role="img" aria-label="Tuna Rush!">
+<defs>
+ <linearGradient id="mango" x2="0" y2="100%"><stop stop-color="#fff482"/><stop offset=".51" stop-color="#ffcd26"/><stop offset=".52" stop-color="#ffb017"/><stop offset="1" stop-color="#ff8c17"/></linearGradient>
+ <g id="lettering" fill-rule="evenodd" stroke-linejoin="round" transform="translate(55 31) skewX(-9)">
+ <path d="M5 3L110 0L106 34L76 35L75 114L33 116L37 35L3 37Z
+ M121 1L161 2L159 69Q158 86 171 85Q185 84 184 69L185 2L224 0L225 67Q226 117 170 117Q117 118 119 68Z
+ M237 1L276 1L303 53L302 1L340 -1L340 113L301 115L273 62L275 114L236 115Z
+ M380 -1L430 0L458 112L415 116L411 96L389 96L383 116L345 113Z M401 32L393 70L409 70Z"/>
+ <path id="rush" transform="translate(-13 127)" d="M0 2 Q106 -11 105 41 Q105 70 81 78L108 121L60 127L40 83L39 125L-2 125Z M40 33L40 59 Q65 59 64 45Q64 30 40 33Z
+ M115 2L158 0L157 76Q157 92 170 92Q184 92 184 76L186 2L226 0L227 72Q227 128 170 128Q113 128 114 76Z
+ M325 8L314 39Q275 25 276 37Q276 42 298 48Q333 57 330 86Q329 143 231 120L241 85Q286 101 285 88Q285 83 264 77Q232 69 234 40Q234 -14 325 8Z
+ M340 2L382 0L380 44L407 43L408 0L451 1L450 124L407 126L407 80L381 80L380 123L338 126Z
+ M467 1L512 -4L499 74L467 77Z M461 104Q461 82 482 82Q506 82 505 103Q505 126 482 126Q461 126 461 104Z"/>
+ </g>
+</defs>
+<g transform="translate(1 4) scale(.967 1)">
+<use href="#lettering" stroke="#fff7dd" stroke-width="34" transform="translate(0 10)"/>
+<use href="#lettering" stroke="#fff7dd" stroke-width="34"/>
+<use href="#lettering" stroke="#142747" stroke-width="25" transform="translate(0 10)"/>
+<use href="#lettering" stroke="#142747" stroke-width="25"/>
+<use href="#lettering" fill="#ed472b" stroke="#ed472b" stroke-width="3" transform="translate(0 7)"/>
+<use href="#lettering" fill="#fffade" stroke="#fffade" stroke-width="3"/>
+<use href="#rush" transform="translate(55 31) skewX(-9)" fill="url(#mango)" stroke="url(#mango)" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/>
+</g>
+</svg>
+<button class="primary" id="go">Surf now <kbd>ENTER</kbd></button>
+</div>
+<div id="hud" hidden></div><div id="menu" hidden></div>
+<script type="module" src="game.js"></script></body></html>
