@@ -34,7 +34,10 @@ export class Game {
     this.sky.goal = s.done ? 2 : [0, 0.24, 0.45, 0.66, 0.84, 1][this.litCount]; this.sky.set(this.sky.goal); this.audio.layers = this.litCount; this.audio.finale = false; this.world.heat.value = 0; this.world.toastEyes.value = s.done || this.litCount === 5 ? 1 : 0;
     const got = new Set(s.got); this.crumbs.forEach((c, i) => { c.got = got.has(i); c.x = c.ox; c.y = c.oy; c.z = c.oz; c.fly = 0; this._setCrumb(c, i); }); this.crumbMesh.instanceMatrix.needsUpdate = true;
   }
-  reset() { const coat = this.save.coat; this.save = blankSave(); this.save.coat = coat; this.player.bites = 0; this.run = null; this.finale = null; this.talk = null; this.timers = []; this.gulls.forEach((g) => { g.s = 'circle'; }); this.applySave(); this.store(); }
+  reset() { const coat = this.save.coat; this.save = blankSave(); this.save.coat = coat; this.player.bites = 0; this.run = null; this.finale = null; this.talk = null; this.timers = []; this.gulls.forEach((g) => { g.s = 'circle'; });
+    // the ending gathers the town at the summit, so send everybody home
+    this.party = this.fireworks = 0; this.eyesGoal = undefined; this.folk.forEach((f) => { f.pos.copy(f.home); f.yaw = f.homeYaw = f.yaw0; f.happy = f.hop = 0; });
+    this.applySave(); this.store(); }
   earn(n) { this.save.crumbs += n; this.save.stats.earned += n; this.ui.crumbs(this.save.crumbs, n); }
 
   // --- crumbs ---------------------------------------------------------------
@@ -85,7 +88,7 @@ export class Game {
   // --- townsfolk -----------------------------------------------------------------
   _folk() {
     const col = this.world.col, v = new THREE.Vector3(); this.folk = [];
-    const add = (def, pos, yaw, i) => { const fat = def.fat ? 1.32 : def.chonk ? 1.45 : 1, cat = new Cat({ coat: def.c, cell: 0.026, fat, head: def.kid ? 1.16 : 1, scale: def.kid ? 0.68 : def.chonk ? 1.35 : 1.0, seed: i + 3, collar: ['#3f7f86', '#e08a2c', '#5f6db0', '#5d8f4e', '#c8364a'][i % 5] }); cat.group.position.copy(pos); cat.group.rotation.y = yaw; if (def.hat) cat.setHat(def.hat); this.scene.add(cat.group); const f = { def, cat, pos: pos.clone(), home: pos.clone(), yaw, homeYaw: yaw, i, pose: def.pose, hop: 0, happy: 0, r: def.chonk ? 1.7 : 1.15 }; for (let k = 0; k < 40; k++) cat.update(1 / 30, { mode: 'idle', pose: def.pose }); this.folk.push(f); return f; };
+    const add = (def, pos, yaw, i) => { const fat = def.fat ? 1.32 : def.chonk ? 1.45 : 1, cat = new Cat({ coat: def.c, cell: 0.026, fat, head: def.kid ? 1.16 : 1, scale: def.kid ? 0.68 : def.chonk ? 1.35 : 1.0, seed: i + 3, collar: ['#3f7f86', '#e08a2c', '#5f6db0', '#5d8f4e', '#c8364a'][i % 5] }); cat.group.position.copy(pos); cat.group.rotation.y = yaw; if (def.hat) cat.setHat(def.hat); this.scene.add(cat.group); const f = { def, cat, pos: pos.clone(), home: pos.clone(), yaw, homeYaw: yaw, yaw0: yaw, i, pose: def.pose, hop: 0, happy: 0, r: def.chonk ? 1.7 : 1.15 }; for (let k = 0; k < 40; k++) cat.update(1 / 30, { mode: 'idle', pose: def.pose }); this.folk.push(f); return f; };
     TOWNSFOLK.forEach((d, i) => { if (d.xyz) v.set(...d.xyz); else { at(d.at[0], d.at[1], 0, v); v.y = col.below(v.x, v.y + 1.5, v.z, 4) ?? v.y; } add(d, v, d.xyz ? Math.PI * 0.9 : upLane(d.at[0]) + Math.PI + (d.at[1] < 0.5 ? -0.7 : 0.7), i); });
     this.shops = this.world.shops.map((s, i) => { const f = add({ n: 'Bap', c: 'cow', pose: 'loaf', hat: 'chef', chonk: 1, shop: 1 }, s.cat.clone().setY(s.cat.y + 1.0), s.yaw, 20 + i); f.stand = s.pos; return f; });
   }
@@ -228,7 +231,7 @@ export class Game {
   _trail(p, n) { for (let i = 0; i < n; i++) this.fx.add({ x: p.x + rnd(-0.4, 0.4), y: p.y + rnd(-0.6, 0.4), z: p.z + rnd(-0.4, 0.4), vy: -4, s: 0.32, s1: 0.04, life: 0.9, c: pick(GOLD), add: 1, shape: STAR }); }
 
   // --- cutscenes ----------------------------------------------------------------------------
-  runCinematic(shots, done) { this.cine = { shots, i: 0, t: 0, done }; this.player.locked = true; this.ui.prompt(null); this.ui.warn(null); this.ui.say(null); this.talk = null; shots[0].start?.(); }
+  runCinematic(shots, done) { this.cine = { shots, i: 0, t: 0, done }; this.player.locked = true; this.player.cat.group.visible = true; this.ui.prompt(null); this.ui.warn(null); this.ui.say(null); this.talk = null; shots[0].start?.(); }
   _tickCine(dt) {
     const C = this.cine; if (!C) return; const s = C.shots[C.i]; C.t += dt; const k = clamp(C.t / s.t), e = k * k * (3 - 2 * k); s.tick?.(dt, k); const o = s.rel ? this.player.pos : { x: 0, y: 0, z: 0 }, cam = this.camera, sh = this.cam.shake * this.cam.shake * 0.25; this.cam.shake = Math.max(0, this.cam.shake - dt * 1.6); const T = this.time * 40;
     cam.position.set(o.x + lerp(s.from[0], s.to[0], e) + Math.sin(T) * sh, o.y + lerp(s.from[1], s.to[1], e) + Math.sin(T * 1.3) * sh, o.z + lerp(s.from[2], s.to[2], e)); cam.lookAt(o.x + s.look[0], o.y + s.look[1], o.z + s.look[2]); if (cam.fov !== (s.fov || 46)) { cam.fov = s.fov || 46; cam.updateProjectionMatrix(); }

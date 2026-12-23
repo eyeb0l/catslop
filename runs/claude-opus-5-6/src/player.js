@@ -16,13 +16,13 @@ export class Player {
     this.up = { butter: 0, crust: 0, zoom: 0, bell: 0 };
     this.coyote = 0; this.buffer = 0; this.kicks = 0; this.wall = { t: 9, nx: 0, nz: 0 };
     this.safe = new THREE.Vector3(); this.safeYaw = 0; this.safeT = 0;
-    this.idle = 0; this.idlePose = 'stand'; this.locked = false; this.cream = 0; this.dunk = 0; this.airT = 0; this.slideAir = 0; this.stun = 0;
+    this.idle = 0; this.idlePose = 'stand'; this.locked = false; this.cream = 0; this.dunk = 0; this.airT = 0; this.slideAir = 0; this.stun = 0; this.wedged = 0;
     this.yawRate = 0; this.zone = null; this.hoverT = 0; this.free = false; this.upside = 0; this.dizzy = 0; this.lastSpeed = 0; this.maxRpm = 0;
   }
   /** Seconds of hovering on a full pat. */
   get capacity() { return (2.5 + this.up.butter * 0.95) * (1 - this.bites * 0.12); }
   get speed() { return Math.hypot(this.vel.x, this.vel.z); }
-  place(p, yaw) { this.pos.copy(p); this.vel.set(0, 0, 0); this.yaw = yaw; this.safe.copy(p); this.safeYaw = yaw; this.mode = 'air'; this.grounded = false; this.roll = 0; this.cat.group.position.copy(p); this.cat.group.rotation.y = yaw; }
+  place(p, yaw) { this.pos.copy(p); this.vel.set(0, 0, 0); this.yaw = yaw; this.safe.copy(p); this.safeYaw = yaw; this.mode = 'air'; this.grounded = false; this.roll = 0; this.dunk = 0; this.cat.group.visible = true; this.cat.group.position.copy(p); this.cat.group.rotation.y = yaw; }
 
   setMode(m) {
     if (m === this.mode) return; const old = this.mode; this.mode = m;
@@ -112,7 +112,14 @@ export class Player {
     if (wasGround && !ground && v.y <= 0.5 && this.mode !== 'air') { const y0 = c.y, x0 = c.x, z0 = c.z; c.y -= 0.34; this.w.col.sphere(c, R, touch); if (!ground) { c.x = x0; c.y = y0; c.z = z0; } }
     // the nose needs room as well
     const nose = this._n || (this._n = { x: 0, y: 0, z: 0 }), fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); const hx = c.x + fx * 0.42, hz = c.z + fz * 0.42;
-    nose.x = hx; nose.y = c.y + 0.24; nose.z = hz; this.w.col.sphere(nose, 0.26, null); const px = nose.x - hx, pz = nose.z - hz; if (Math.abs(px) + Math.abs(pz) > 0.001 && Math.hypot(px, pz) < 0.6) { c.x += px; c.z += pz; }
+    nose.x = hx; nose.y = c.y + 0.24; nose.z = hz; this.w.col.sphere(nose, 0.26, null); const px = nose.x - hx, pz = nose.z - hz; const pl = Math.hypot(px, pz);
+    if (pl > 0.001 && pl < 0.6 && !this.w.col.ray(c.x, c.y, c.z, px / pl, 0, pz / pl, pl + 0.1)) { c.x += px; c.z += pz; } // but never through a wall
+    // Being pushed about can still squeeze the cat through a wall. If its middle crossed a surface, put it back and ease it
+    // away, and if it stays wedged, return it to the last good footing.
+    const mx = c.x - p.x, my = c.y - p.y - R, mz = c.z - p.z, ml = Math.hypot(mx, my, mz), hit = ml > 0.01 && this.w.col.ray(p.x, p.y + R, p.z, mx / ml, my / ml, mz / ml, ml);
+    this.wedged = Math.max(0, this.wedged + (hit ? dt : -dt * 0.5));
+    if (hit) { const vn = Math.min(0, v.x * hit.nx + v.y * hit.ny + v.z * hit.nz) - 1.5; v.x -= hit.nx * vn; v.y -= hit.ny * vn; v.z -= hit.nz * vn; c.x = p.x; c.y = p.y + R; c.z = p.z; }
+    if (this.wedged > 0.5) { this.wedged = 0; c.x = this.safe.x; c.y = this.safe.y + R + 0.3; c.z = this.safe.z; v.set(0, 0, 0); this.setMode('air'); ground = false; }
     p.set(c.x, c.y - R, c.z);
 
     // --- landing
