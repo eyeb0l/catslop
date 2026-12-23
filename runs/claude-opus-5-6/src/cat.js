@@ -290,10 +290,10 @@ export class Cat {
   }
   _lid() { const c = this.coat; return (c.pattern === 'point' || c.pattern === 'tuxedo' ? c.dark : c.pattern === 'patch' ? c.alt : c.base).clone().multiplyScalar(0.85); }
   _shell(col) {
-    if (this.shell) { this.body.remove(this.shell); this.shell.geometry.dispose(); }
+    const shown = this.shell?.visible ?? true; if (this.shell) { this.body.remove(this.shell); this.shell.geometry.dispose(); }
     const g = shellGeometry(this.geo, col || this.mesh.geometry.attributes.color);
     this.shell = new THREE.SkinnedMesh(g, this.shell ? this.shell.material : furShells(this.uSweep));
-    this.shell.frustumCulled = false; this.shell.receiveShadow = true;
+    this.shell.visible = shown; this.shell.frustumCulled = false; this.shell.receiveShadow = true;
     this.shell.bind(this.skeleton, new THREE.Matrix4());
     this.body.add(this.shell);
   }

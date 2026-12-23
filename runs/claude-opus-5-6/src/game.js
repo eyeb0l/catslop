@@ -32,7 +32,7 @@ export class Game {
     const s = this.save, P = this.player; this.state.lit = s.lit; Object.assign(P.up, s.up); P.up = s.up; P.cat.setCoat(s.coat); P.cat.setHat(s.hat); P.cat.setBread(s.bread, P.bites);
     s.lit.forEach((l, i) => { this.dist[i] = l ? DISTRICTS[i].reach : -10; this.charge[i] = l ? 1 : 0; }); this.state.finaleOpen = this.litCount === 5 && !s.done;
     this.sky.goal = s.done ? 2 : [0, 0.24, 0.45, 0.66, 0.84, 1][this.litCount]; this.sky.set(this.sky.goal); this.audio.layers = this.litCount; this.audio.finale = false; this.world.heat.value = 0; this.world.toastEyes.value = s.done || this.litCount === 5 ? 1 : 0;
-    const got = new Set(s.got); this.crumbs.forEach((c, i) => { c.got = got.has(i); this._setCrumb(c, i); }); this.crumbMesh.instanceMatrix.needsUpdate = true;
+    const got = new Set(s.got); this.crumbs.forEach((c, i) => { c.got = got.has(i); c.x = c.ox; c.y = c.oy; c.z = c.oz; c.fly = 0; this._setCrumb(c, i); }); this.crumbMesh.instanceMatrix.needsUpdate = true;
   }
   reset() { const coat = this.save.coat; this.save = blankSave(); this.save.coat = coat; this.player.bites = 0; this.run = null; this.finale = null; this.talk = null; this.timers = []; this.gulls.forEach((g) => { g.s = 'circle'; }); this.applySave(); this.store(); }
   earn(n) { this.save.crumbs += n; this.save.stats.earned += n; this.ui.crumbs(this.save.crumbs, n); }
@@ -135,12 +135,13 @@ export class Game {
   }
   _scare(g) { g.s = 'flee'; g.t = 0; this.audio.play('scare'); this.save.stats.gulls++; this.earn(4); this.fx.burst(12, g.pos.x, g.pos.y, g.pos.z, 4, { c: ['#ffffff', '#dfe5ee'], s: 0.16, g: 2.4, d: 2, life: 1.2, shape: FEATHER, vr: 3 }); this.ui.note(pick(['Told off', 'Shooed', 'Reconsidered', 'Not today']), '+4 crumbs'); this.kick(0.35); }
   _attack() { const free = this.gulls.filter((g) => g.s === 'circle'); if (!free.length) return; const p = this.player.pos, g = free.sort((a, b) => a.pos.distanceToSquared(p) - b.pos.distanceToSquared(p))[0], a = Math.random() * TAU; if (this.finale || g.pos.distanceTo(p) > 40) g.pos.set(p.x + Math.cos(a) * 26, p.y + 9, p.z + Math.sin(a) * 26); g.s = 'attack'; g.t = 0; this.audio.play('gull'); }
-  _tickGulls(dt) {
-    const P = this.player, p = P.pos, playing = !this.cine; let warn = null, wd = 1e9;
+  /** Gulls only go for the toast while somebody is `playing`; otherwise they just circle. */
+  _tickGulls(dt, playing = !this.cine) {
+    const P = this.player, p = P.pos; let warn = null, wd = 1e9;
     if (playing && this.litCount >= 1 && !this.save.done && !this.finale && !this.run && !P.dunk && (this.gullT -= dt) < 0) { this.gullT = rnd(17, 30); if (!P.zone) this._attack(); else this.gullT = 5; }
     for (const g of this.gulls) {
       g.t += dt; const v = g.vel, q = g.pos; let tx, ty, tz, sp, turn = 1.6;
-      if (g.s === 'circle') { const a = this.time * 0.16 + g.i * TAU / 5, r = 38 + g.i * 7; tx = Math.cos(a) * r; tz = Math.sin(a) * r; ty = 44 + g.i * 3 + Math.sin(this.time * 0.4 + g.i) * 3; sp = 9; } else if (g.s === 'attack') { tx = p.x; ty = p.y + 0.7; tz = p.z; sp = Math.min(14.5, 9 + g.t * 2); turn = 3.4; const d = q.distanceTo(p); if (d < wd) { wd = d; warn = g; } if (d < 1.25 && !P.dunk) { g.s = 'flee'; g.t = 0; g.toast = true; this._bite(g); } else if (g.t > 8 || !playing) { g.s = 'flee'; g.t = 0; } } else { tx = q.x + v.x * 4; tz = q.z + v.z * 4; ty = q.y + 14; sp = 17; turn = 2.6; if (g.t > 4) { g.s = 'circle'; g.toast = false; } }
+      if (g.s === 'circle') { const a = this.time * 0.16 + g.i * TAU / 5, r = 38 + g.i * 7; tx = Math.cos(a) * r; tz = Math.sin(a) * r; ty = 44 + g.i * 3 + Math.sin(this.time * 0.4 + g.i) * 3; sp = 9; } else if (g.s === 'attack') { tx = p.x; ty = p.y + 0.7; tz = p.z; sp = Math.min(14.5, 9 + g.t * 2); turn = 3.4; const d = q.distanceTo(p); if (d < wd) { wd = d; warn = g; } if (playing && d < 1.25 && !P.dunk) { g.s = 'flee'; g.t = 0; g.toast = true; this._bite(g); } else if (g.t > 8 || !playing) { g.s = 'flee'; g.t = 0; } } else { tx = q.x + v.x * 4; tz = q.z + v.z * 4; ty = q.y + 14; sp = 17; turn = 2.6; if (g.t > 4) { g.s = 'circle'; g.toast = false; } }
       const dx = tx - q.x, dy = ty - q.y, dz = tz - q.z, d = Math.hypot(dx, dy, dz) || 1, k = 1 - Math.exp(-turn * dt); v.x += (dx / d * sp - v.x) * k; v.y += (dy / d * sp - v.y) * k; v.z += (dz / d * sp - v.z) * k; q.addScaledVector(v, dt);
       g.ph += dt * (g.s === 'circle' ? 5 : g.s === 'attack' ? 11 : 17); const glide = g.s === 'circle' ? smooth(-0.2, 0.6, Math.sin(this.time * 0.5 + g.i * 2)) : 0, f = Math.sin(g.ph) * lerp(0.75, 0.08, glide) + 0.12; g.l.rotation.z = f; g.r.rotation.z = -f; g.g.position.copy(q); g.g.rotation.set(-Math.asin(clamp(v.y / (v.length() || 1), -1, 1)) * 0.7, Math.atan2(v.x, v.z), 0, 'YXZ');
     }
