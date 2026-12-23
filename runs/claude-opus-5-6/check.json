@@ -1,0 +1,59 @@
+{
+  "slug": "claude-opus-5-6",
+  "pass": true,
+  "date": "2026-12-23T05:17:26.047Z",
+  "brief": 1,
+  "renderer": "chromium headless, SwiftShader (software GL) - fps is not comparable to a real GPU",
+  "fps": 37.2,
+  "bytes": 527112,
+  "checks": [
+    {
+      "id": "run-json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "notes",
+      "pass": true,
+      "detail": "NOTES.md"
+    },
+    {
+      "id": "entry",
+      "pass": true,
+      "detail": "index.html"
+    },
+    {
+      "id": "canvas-3d",
+      "pass": true,
+      "detail": "largest canvas uses webgl2"
+    },
+    {
+      "id": "renders",
+      "pass": true,
+      "detail": "gameplay frame: luminance stddev 53.5, 406 colours"
+    },
+    {
+      "id": "animates",
+      "pass": true,
+      "detail": "two gameplay frames 0.9s apart differ"
+    },
+    {
+      "id": "offline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "no-failed-requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "no-console-errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "externalRequests": []
+}

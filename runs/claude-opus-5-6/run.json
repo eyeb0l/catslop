@@ -1,0 +1,19 @@
+{
+  "slug": "claude-opus-5-6",
+  "model": "Claude Opus 5.6",
+  "modelId": "claude-opus-5-6",
+  "vendor": "Anthropic",
+  "harness": "Claude Code (inside T3 Code)",
+  "date": "2026-12-23",
+  "brief": 1,
+  "game": {
+    "title": "Butter Side Down",
+    "tagline": "Cats land on their feet, toast lands butter side down, and you are a cat with toast tied to your back: spin fast enough and you can power a town.",
+    "controls": "WASD run, mouse look, Space jump and hold to hover, Shift zoomies / dive and butter-slide in the air, Click or Q meow, E boop or shop, R back to solid ground, Esc pause"
+  },
+  "session": {
+    "humanInterventions": 0,
+    "notes": "One prompt, no human help. The session ran past one context window, so it was continued from an automatic summary. The working environment showed the model recent commit titles, which name several other runs' games; no other run's files, the manifest or the gallery were opened. Tested only in headless Chromium with software rendering, never on a real GPU and never by ear."
+  },
+  "score": null
+}
