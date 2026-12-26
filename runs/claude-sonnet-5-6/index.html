@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 3 A.M. Shift</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2892f' d='M5 3l8 7h6l8-7 1 15c0 7-5 11-12 11S4 25 4 18z'/%3E%3Ccircle fill='%23241a2e' cx='11' cy='17' r='2.5'/%3E%3Ccircle fill='%23241a2e' cx='21' cy='17' r='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three/build/three.module.js",
+    "three/addons/": "../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view" aria-label="The 3 A.M. Shift, a 3D cat game"></canvas>
+<div id="vignette"></div>
+<div id="floaters" aria-hidden="true"></div>
+
+<div id="loading">
+  <p>Warming up the sunbeam&hellip;</p>
+</div>
+
+<main id="title" hidden>
+  <div class="title-block">
+    <h1 id="wordmark" aria-label="The 3 A.M. Shift"></h1>
+    <p class="tagline">Somebody has to check that things still fall.</p>
+    <p class="press" id="press"><kbd>Enter</kbd> or click to clock in</p>
+  </div>
+  <div class="title-foot">
+    <fieldset id="coats"><legend>Tonight&rsquo;s cat</legend></fieldset>
+    <nav>
+      <button type="button" id="btn-new" hidden>New game</button>
+      <button type="button" id="btn-settings">Settings</button>
+    </nav>
+  </div>
+</main>
+
+<div id="hud" hidden>
+  <section id="order" class="paper">
+    <h2 id="order-title">Work order</h2>
+    <ul id="order-list"></ul>
+    <p id="order-foot"></p>
+  </section>
+
+  <div id="clock">
+    <p><span id="clock-time">3:00</span> <small>AM</small></p>
+    <div class="track"><i id="clock-fill"></i></div>
+  </div>
+
+  <div id="sleep">
+    <svg viewBox="0 0 64 64" id="face" aria-hidden="true">
+      <circle cx="32" cy="34" r="24" fill="#e8b694"/>
+      <path d="M8 32C6 10 24 6 33 8c14-3 26 8 23 24-6-9-12-12-20-13-8 8-18 11-28 13z" fill="#4a2e22"/>
+      <g class="shut" stroke="#4a2e22" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M18 36q5 4 10 0"/><path d="M36 36q5 4 10 0"/></g>
+      <g class="open" fill="#241a2e"><circle cx="23" cy="36" r="3.4"/><circle cx="41" cy="36" r="3.4"/></g>
+      <ellipse class="mouth" cx="32" cy="48" rx="4" ry="3" fill="#7a3b3b"/>
+    </svg>
+    <div>
+      <p id="sleep-label">Fast asleep</p>
+      <div class="bar"><i id="sleep-fill"></i></div>
+    </div>
+  </div>
+
+  <div id="score">
+    <p><span id="score-value">0</span></p>
+    <small>mischief</small>
+    <p id="combo"></p>
+    <p id="strikes"></p>
+  </div>
+
+  <div id="zoom"><span>Zoomies</span><div class="bar"><i id="zoom-fill"></i></div></div>
+  <p id="hint"></p>
+  <p id="prompt"></p>
+  <div id="keys"></div>
+  <div id="banner"><p id="banner-title"></p><p id="banner-sub"></p></div>
+  <div id="flash"></div>
+</div>
+
+<dialog id="pause" aria-labelledby="pause-title">
+  <h2 id="pause-title">On a break</h2>
+  <div class="columns">
+    <div class="menu">
+      <button type="button" id="btn-resume" autofocus>Back to work</button>
+      <button type="button" id="btn-restart">Restart this shift</button>
+      <button type="button" id="btn-pause-settings">Settings</button>
+      <button type="button" id="btn-quit">Quit to title</button>
+    </div>
+    <div id="pause-keys"></div>
+  </div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <h2 id="settings-title">Settings</h2>
+  <label>Music <input type="range" id="set-music" min="0" max="1" step="0.05"></label>
+  <label>Sound <input type="range" id="set-sfx" min="0" max="1" step="0.05"></label>
+  <label>Mouse sensitivity <input type="range" id="set-sens" min="0.3" max="2.5" step="0.1"></label>
+  <label>Invert mouse Y <input type="checkbox" id="set-invert"></label>
+  <label>Graphics
+    <select id="set-quality">
+      <option value="auto">Automatic</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+  </label>
+  <div class="menu row"><button type="button" id="btn-settings-done" autofocus>Done</button></div>
+</dialog>
+
+<dialog id="review" aria-labelledby="review-title"></dialog>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
