@@ -25,8 +25,8 @@
         "controls": "WASD move, mouse look, Space leap, Shift zoomies, E swat (hold to stare and push), F use, C loaf, Q meow, hold Tab to find jobs, Esc pause"
       },
       "session": {
-        "humanInterventions": 0,
-        "notes": "One prompt, no human help. The harness attaches the repository's recent git log to the session automatically, so commit subjects naming five other runs' games were in context from the start; no other run, the manifest or the gallery was opened. Built and checked on a shared headless machine with software GL only: nobody has played it on a real GPU, used it with real pointer lock, or listened to the audio."
+        "humanInterventions": 1,
+        "notes": "Built from one prompt with no human help. The harness attaches the repository's recent git log to the session automatically, so commit subjects naming five other runs' games were in context from the start; no other run, the manifest or the gallery was opened. Built and checked on a shared headless machine with software GL only: nobody has played it on a real GPU, used it with real pointer lock, or listened to the audio. Afterwards, automated Codex review of pull request #10 found three bugs: the overtime record was not saved, the pillow-gift bonus could be repeated, and the volume sliders did not cover the reverb. The person who started the session approved fixing them, and they were fixed in a follow-up commit (counted above as the one intervention)."
       },
       "score": null,
       "playable": true,
@@ -35,10 +35,10 @@
       "scoreMax": 40,
       "check": {
         "pass": true,
-        "date": "2026-12-26T19:45:24.640Z",
+        "date": "2026-12-26T20:04:00.267Z",
         "failed": [],
-        "fps": 6,
-        "bytes": 567252
+        "fps": 5.7,
+        "bytes": 568741
       }
     },
     {

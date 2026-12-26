@@ -1,11 +1,14 @@
 // All sound is synthesised here with Web Audio: there are no audio files.
 import { clamp, rand } from '../util.js';
 
+const MUSIC_DEFAULT = 0.7;
+const SFX_DEFAULT = 0.8;
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
-    this.musicVolume = 0.7;
-    this.sfxVolume = 0.8;
+    this.musicVolume = MUSIC_DEFAULT;
+    this.sfxVolume = SFX_DEFAULT;
     this.listener = { x: 0, z: 0, fx: 0, fz: 1 };
     this.cool = {};
     this.loops = {};
@@ -36,6 +39,9 @@ export class AudioEngine {
     this.music = ctx.createGain();
     this.sfx.connect(this.master);
     this.music.connect(this.master);
+    // Each category has its own way into the reverb, so its slider covers both.
+    this.musicSend = ctx.createGain();
+    this.sfxSend = ctx.createGain();
     this.setVolumes(this.musicVolume, this.sfxVolume);
 
     // A small room, made from decaying noise.
@@ -51,6 +57,8 @@ export class AudioEngine {
     wet.gain.value = 0.32;
     this.verb.connect(wet);
     wet.connect(this.master);
+    this.musicSend.connect(this.verb);
+    this.sfxSend.connect(this.verb);
 
     this.noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const nd = this.noiseBuffer.getChannelData(0);
@@ -63,6 +71,9 @@ export class AudioEngine {
     if (!this.ctx) return;
     this.music.gain.setTargetAtTime(music * 0.55, this.ctx.currentTime, 0.05);
     this.sfx.gain.setTargetAtTime(sfx, this.ctx.currentTime, 0.05);
+    // Unity at the default settings.
+    this.musicSend.gain.setTargetAtTime(music / MUSIC_DEFAULT, this.ctx.currentTime, 0.05);
+    this.sfxSend.gain.setTargetAtTime(sfx / SFX_DEFAULT, this.ctx.currentTime, 0.05);
   }
 
   suspend() {
@@ -95,7 +106,7 @@ export class AudioEngine {
       const send = ctx.createGain();
       send.gain.value = verb;
       tail.connect(send);
-      send.connect(this.verb);
+      send.connect(bus === this.music ? this.musicSend : this.sfxSend);
     }
     return g;
   }
@@ -448,7 +459,7 @@ export class AudioEngine {
       const send = ctx.createGain();
       send.gain.value = 0.5;
       g.connect(send);
-      send.connect(this.verb);
+      send.connect(this.sfxSend);
       this.loops.tension = { g, f, oscs };
     }
     const l = this.loops.tension;

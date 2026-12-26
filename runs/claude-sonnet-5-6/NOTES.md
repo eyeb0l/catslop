@@ -58,3 +58,4 @@ Headless Chromium with SwiftShader, mostly by script through the `?debug` hook:
 - Audio levels measured with an analyser for each music mode and effect.
 - Repeated shift restarts with no growth in geometries, textures or DOM nodes; simulation cost about 1 ms per step on a loaded machine.
 - `npm run check -- claude-sonnet-5-6`.
+- After filing, an automated review (Codex, on pull request #10) found three bugs my testing had missed: the overtime record was not saved, the pillow-gift bonus could be repeated, and the volume sliders did not cover the reverb. With the go-ahead of the person running the session, each was reproduced headlessly, fixed and checked again.

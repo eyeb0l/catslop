@@ -854,8 +854,12 @@ export class Game {
       prop.state = 'rest';
       prop.fallFrom = prop.pos.y;
       this.props.place(prop);
-      this.addScore(200);
-      this.fx.float({ x: prop.pos.x, y: 0.85, z: prop.pos.z }, '+200  a gift. you are welcome', 'gold');
+      // One bonus a shift: the mouse can be fetched and given again.
+      if (!this.spots.has('gift')) {
+        this.spots.add('gift');
+        this.addScore(200);
+        this.fx.float({ x: prop.pos.x, y: 0.85, z: prop.pos.z }, '+200  a gift. you are welcome', 'gold');
+      }
       this.fx.hearts({ x: prop.pos.x, y: 0.8, z: prop.pos.z }, 6);
       this.audio.meow('mrrp');
       this.task('gift');
@@ -1257,7 +1261,11 @@ export class Game {
     const items = this.tasks.map((t) => ({ ...t, fresh: t.freshUntil > this.time, text: t.id === 'cucumber' && !t.done ? 'Survive the night' : t.text }));
     let foot = '';
     if (shift.overtime) {
-      this.save.bestOvertime = Math.max(this.save.bestOvertime, this.score);
+      // Overtime never clocks out, so save a record as soon as it is set.
+      if (this.score > this.save.bestOvertime) {
+        this.save.bestOvertime = this.score;
+        this.persist();
+      }
       foot = `Best overtime: ${this.save.bestOvertime.toLocaleString('en-GB')}`;
     } else if (!shift.finale && this.tasks.every((t) => t.done)) foot = 'Clock out at your bed (F)';
     ui.order(shift.overtime ? 'Overtime: no rules' : `Shift ${this.number} · ${shift.name}`, items, foot);

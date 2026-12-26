@@ -1,11 +1,11 @@
 {
   "slug": "claude-sonnet-5-6",
   "pass": true,
-  "date": "2026-12-26T19:45:24.640Z",
+  "date": "2026-12-26T20:04:00.267Z",
   "brief": 1,
   "renderer": "chromium headless, SwiftShader (software GL) - fps is not comparable to a real GPU",
-  "fps": 6,
-  "bytes": 567252,
+  "fps": 5.7,
+  "bytes": 568741,
   "checks": [
     {
       "id": "run-json",
@@ -30,7 +30,7 @@
     {
       "id": "renders",
       "pass": true,
-      "detail": "gameplay frame: luminance stddev 43.0, 322 colours"
+      "detail": "gameplay frame: luminance stddev 43.4, 304 colours"
     },
     {
       "id": "animates",
