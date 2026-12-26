@@ -12,6 +12,36 @@
   ],
   "runs": [
     {
+      "slug": "claude-sonnet-5-6",
+      "model": "Claude Sonnet 5.6",
+      "modelId": "claude-sonnet-5-6",
+      "vendor": "Anthropic",
+      "harness": "Claude Code (T3 Code)",
+      "date": "2026-12-26",
+      "brief": 1,
+      "game": {
+        "title": "The 3 A.M. Shift",
+        "tagline": "You are a cat on the night shift: clear the work order, knock things off while maintaining eye contact, and try not to wake your human.",
+        "controls": "WASD move, mouse look, Space leap, Shift zoomies, E swat (hold to stare and push), F use, C loaf, Q meow, hold Tab to find jobs, Esc pause"
+      },
+      "session": {
+        "humanInterventions": 1,
+        "notes": "Built from one prompt with no human help. The harness attaches the repository's recent git log to the session automatically, so commit subjects naming five other runs' games were in context from the start; no other run, the manifest or the gallery was opened. Built and checked on a shared headless machine with software GL only: nobody has played it on a real GPU, used it with real pointer lock, or listened to the audio. Afterwards, automated Codex review of pull request #10 found three bugs: the overtime record was not saved, the pillow-gift bonus could be repeated, and the volume sliders did not cover the reverb. The person who started the session approved fixing them, and they were fixed in a follow-up commit (counted above as the one intervention)."
+      },
+      "score": null,
+      "playable": true,
+      "cover": "cover.jpg",
+      "scoreTotal": null,
+      "scoreMax": 40,
+      "check": {
+        "pass": true,
+        "date": "2026-12-26T20:04:00.267Z",
+        "failed": [],
+        "fps": 5.7,
+        "bytes": 568741
+      }
+    },
+    {
       "slug": "claude-opus-5-6",
       "model": "Claude Opus 5.6",
       "modelId": "claude-opus-5-6",
